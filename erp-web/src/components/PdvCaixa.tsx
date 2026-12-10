@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { dbLocal, type ProdutoLocal, type ItemVendaLocal } from '../db/offlineDb';
+import { dbLocal, type ItemVendaLocal } from '../db/offlineDb';
 import { sincronizarVendasPendentes } from '../services/syncService';
 
 export const PdvCaixa: React.FC = () => {

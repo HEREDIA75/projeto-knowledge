@@ -45,3 +45,4 @@ serviceAccountKey.json
 
 # Excluir explicitamente apenas chaves e tokens em vez de bloqueio geral de JSON
 # (Mantenha o controle de arquivos como package.json, firebase.json, skills-lock.json)
+.neon

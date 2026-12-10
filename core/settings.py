@@ -17,9 +17,11 @@ ALLOWED_HOSTS = [
     "promptdevgames.com.br",
     "www.promptdevgames.com.br",
     "api.promptdevgames.com.br",
-    "projeto-knowledge.onrender.com",
+    "edu-metrics-api-562010083007.southamerica-east1.run.app",
     "localhost",
     "127.0.0.1",
+    "0.0.0.0",
+    ".run.app",
 ]
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

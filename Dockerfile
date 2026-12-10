@@ -1,22 +1,23 @@
-FROM python:3.12-slim
-
-# Evita a gravação de ficheiros .pyc e força o output sem buffer nos logs
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+FROM python:3.12-slim-bookworm
 
 WORKDIR /app
 
-# Configura espelhos alternativos do Debian, ativa retentativas no apt e instala as dependências
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+# Remove o arquivo sources.sources padrão do bookworm e cria um sources.list clássico apontando para o espelho do archive/vault ou web se necessário
+RUN rm -f /etc/apt/sources.list.d/debian.sources \
+    && echo "deb http://deb.debian.org/debian bookworm main" > /etc/apt/sources.list \
+    && echo "deb http://deb.debian.org/debian-security bookworm-security main" >> /etc/apt/sources.list \
+    && echo "deb http://deb.debian.org/debian bookworm-updates main" >> /etc/apt/sources.list \
+    && echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4 \
+    && echo 'Acquire::http::Timeout "60";' > /etc/apt/apt.conf.d/99timeout
+
+# Atualiza e instala as dependências
+RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         libpq-dev \
         curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Instala as dependências do Python
-COPY requirements.txt /app/
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copia todo o código da aplicação
-COPY . /app/
+COPY . .
