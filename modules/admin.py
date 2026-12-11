@@ -4,6 +4,8 @@ from .models import (
     Course,
     Lesson,
     RegistroReplanejamento,
+    RelatorioAEELibras,
+    TrechoExpedicao,
     UserProgress,
 )
 
@@ -48,10 +50,40 @@ class UserProgressAdmin(admin.ModelAdmin):
 class RegistroReplanejamentoAdmin(admin.ModelAdmin):
     list_display = (
         "nome_aluno",
+        "turma",
         "disciplina",
         "escola",
         "media_final",
+        "rascunhos_tarefasp",
         "situacao",
     )
-    list_filter = ("escola", "tipo_documento", "disciplina")
-    search_fields = ("nome_aluno", "disciplina", "escola")
+    list_filter = ("escola", "turma", "bimestre", "tipo_documento", "disciplina")
+    search_fields = ("nome_aluno", "disciplina", "escola", "turma")
+
+
+@admin.register(RelatorioAEELibras)
+class RelatorioAEELibrasAdmin(admin.ModelAdmin):
+    list_display = (
+        "nome_estudante",
+        "turma_serie",
+        "escola",
+        "data_observacao",
+        "modalidade_atendimento",
+    )
+    list_filter = ("escola", "turma_serie", "modalidade_atendimento")
+    search_fields = ("nome_estudante", "comunicacao_libras", "encaminhamentos")
+
+
+@admin.register(TrechoExpedicao)
+class TrechoExpedicaoAdmin(admin.ModelAdmin):
+    list_display = (
+        "ordem",
+        "origem",
+        "destino",
+        "pais",
+        "data_inicio",
+        "hospedagem_status",
+        "custo_estimado_eur",
+    )
+    list_filter = ("pais", "hospedagem_status")
+    ordering = ("ordem",)

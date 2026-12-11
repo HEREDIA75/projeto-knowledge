@@ -202,23 +202,37 @@ CORS_ALLOWED_ORIGINS = [
 
 CORS_ALLOW_CREDENTIALS = True
 
-CSRF_TRUSTED_ORIGINS = [
+CORS_ALLOWED_ORIGINS = [
+    "https://promptdevgames.com.br",
+    "https://www.promptdevgames.com.br",
+    "https://api.promptdevgames.com.br",
     "https://meu-app-django-bc95f.web.app",
     "https://meu-app-django-bc95f.firebaseapp.com",
-    "https://*.onrender.com",
+    "https://replanejamento-escolar.web.app",
+    "http://127.0.0.1:5005",
+    "http://localhost:5005",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:8085",
+    "http://127.0.0.1:8085",
+    "http://localhost:3000",
+    "http://127.0.0.1:8000",
+    "http://127.0.0.1:8002",
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://promptdevgames.com.br",
+    "https://www.promptdevgames.com.br",
+    "https://api.promptdevgames.com.br",
+    "https://meu-app-django-bc95f.web.app",
+    "https://meu-app-django-bc95f.firebaseapp.com",
+    "https://replanejamento-escolar.web.app",
+    "https://*.run.app",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:8000",
     "http://127.0.0.1:8000",
-]
-
-CORS_ALLOW_HEADERS = [
-    "authorization",
-    "content-type",
-    "accept",
-    "origin",
-    "x-csrftoken",
-    "x-requested-with",
+    "http://127.0.0.1:8002",
 ]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

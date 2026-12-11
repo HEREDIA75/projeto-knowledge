@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Knowledge Hub - Terminal & Viz</title>
+  <title>PromptDevGames | Knowledge Hub, EduMetrics PRO & Expedição Ártico 2027</title>
 
   <!-- Libs Externas de Renderização -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -12,74 +12,75 @@
   <script defer src="/__/firebase/12.19.0/firebase-app-compat.js"></script>
   <script defer src="/__/firebase/12.19.0/firebase-auth-compat.js"></script>
   <script defer src="/__/firebase/12.19.0/firebase-firestore-compat.js"></script>
-  <script defer src="/__/firebase/init.js?useEmulator=true"></script>
+  <script defer src="/__/firebase/init.js"></script>
 
   <link rel="stylesheet" href="style.css">
+  <style>
+    .hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .hub-card { background: rgba(15, 23, 42, 0.85); border: 1px solid #1e293b; border-radius: 12px; padding: 1.25rem; color: #f1f5f9; }
+    .hub-card h3 { margin: 0 0 0.5rem 0; color: #38bdf8; font-size: 1rem; }
+    .hub-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+    .hub-badge.ok { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .hub-badge.warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .hub-table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.85rem; }
+    .hub-table th, .hub-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid #1e293b; text-align: left; }
+    .hub-table th { color: #94a3b8; font-weight: 600; }
+  </style>
 </head>
 <body>
   <div class="app-layout">
-    <!-- Sidebar de Navegação -->
+    <!-- Sidebar de Navegação Unificada -->
     <aside class="sidebar">
       <div class="logo">
-        <span class="icon">>_</span> KNOWLEDGE_HUB
-      </div>  
-            
+        <span class="icon">&gt;_</span> PROMPTDEV_HUB
+      </div>
+
       <nav class="menu">
-        <button class="menu-item active" onclick="switchTab('fibonacci')">
-          <span>🌐</span> Geometria & Fibonacci 3D
+        <button class="menu-item active" data-tab="fibonacci" onclick="switchTab('fibonacci')">
+          <span>🌐</span> Geometria &amp; Fibonacci 3D
         </button>
-        <button class="menu-item" onclick="switchTab('galaxy')">
+        <button class="menu-item" data-tab="galaxy" onclick="switchTab('galaxy')">
           <span>🌌</span> Galáxia Interativa 3D
         </button>
-        <button class="menu-item" onclick="switchTab('sorting')">
-          <span>📊</span> Insertion Sort & Big-O
+        <button class="menu-item" data-tab="sorting" onclick="switchTab('sorting')">
+          <span>📊</span> Insertion Sort &amp; Big-O
         </button>
-        <button class="menu-item" onclick="switchTab('terminal')">
+        <button class="menu-item" data-tab="terminal" onclick="switchTab('terminal')">
           <span>💻</span> Terminal OSINT / Cyber
         </button>
-        <button class="menu-item" onclick="switchTab('login_anim')">
-          <span>🔑</span> Login Interativo Animado
+        <button class="menu-item" data-tab="courses" onclick="switchTab('courses')">
+          <span>📚</span> Trilhas &amp; Cursos Ativos
         </button>
-        <button class="menu-item" onclick="switchTab('courses')">
-          <span>📚</span> Cursos & Aulas
+        <button class="menu-item" data-tab="artico" onclick="switchTab('artico')">
+          <span>🧭</span> Expedição Ártico 2027
         </button>
-        
-        <!-- Links Externos Formatados -->
-        <a href="http://localhost:5173" target="_blank" rel="noopener noreferrer" class="menu-item highlight-erp">
-          <span>📊</span>
-          <span>ERP Web (BI & Riscos)</span>
-        </a>
+        <button class="menu-item" data-tab="portfolio" onclick="switchTab('portfolio')">
+          <span>🎓</span> Portfólio &amp; Formação Docente
+        </button>
 
-        <!-- Adicionar no menu lateral (Sidebar) -->
-        <a href="https://projeto-knowledge-api-562010083007.southamerica-east1.run.app/" 
-          target="_blank" 
-          class="flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-aurora-teal text-slate-200 hover:text-white transition-all group">
-            <div class="w-8 h-8 rounded-lg bg-arctic-500/10 flex items-center justify-center text-arctic-400 group-hover:text-aurora-teal">
-                <i class="fa-solid fa-compass"></i>
-            </div>
-            <div>
-                <span class="text-xs font-bold font-heading block">Expedição Ártico / API</span>
-                <span class="text-[10px] text-slate-400 block">Cloud Run Engine</span>
-            </div>
-        </a>
-
-        <a href="https://replanejamento-escolar.web.app" target="_blank" rel="noopener noreferrer" class="menu-item">
+        <!-- Módulos Integrados -->
+        <a id="link-edumetrics" href="https://replanejamento-escolar.web.app" target="_blank" rel="noopener noreferrer" class="menu-item highlight-erp">
           <span>🏫</span>
-          <span>Replanejamento Escolar</span>
+          <span>EduMetrics PRO &amp; AEE/Libras</span>
+        </a>
+
+        <a id="link-api-docs" href="https://edu-metrics-api-562010083007.southamerica-east1.run.app/api/docs" target="_blank" rel="noopener noreferrer" class="menu-item">
+          <span>⚡</span>
+          <span>API Swagger (Django Ninja)</span>
         </a>
       </nav>
 
       <div class="system-status">
-        <div id="render-status"><span class="dot"></span> API Render: Checando...</div>
-        <div id="firebase-status"><span class="dot"></span> Firebase: Inicializando...</div>
+        <div id="api-status"><span class="dot"></span> Cloud Run API: Verificando...</div>
+        <div id="firebase-status"><span class="dot"></span> Firebase Auth/DB: Ativo</div>
       </div>
     </aside>
 
     <!-- Conteúdo Principal -->
     <main class="main-content">
       <header class="topbar">
-        <h1 id="tab-title">Esfera 3D & Geometria Sagrada (Fibonacci Sphere)</h1>
-        <div class="user-badge" id="user-info">Visitante</div>
+        <h1 id="tab-title">Esfera 3D &amp; Geometria Sagrada (Fibonacci Sphere)</h1>
+        <div class="user-badge" id="user-info">Prof. Wanderson Heredia</div>
       </header>
 
       <section id="view-container" class="view-container">
@@ -88,7 +89,151 @@
     </main>
   </div>
 
-  <!-- Controlador Principal -->
+  <script>
+    // Detecção automática Local (porta 8002 / 5173) vs Produção (Cloud Run / Firebase)
+    const IS_LOCAL = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    window.HUB_CONFIG = {
+      API_URL: IS_LOCAL
+        ? 'http://127.0.0.1:8002/api'
+        : 'https://edu-metrics-api-562010083007.southamerica-east1.run.app/api',
+      EDUMETRICS_URL: IS_LOCAL
+        ? 'http://localhost:5173'
+        : 'https://replanejamento-escolar.web.app',
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('link-edumetrics').href = window.HUB_CONFIG.EDUMETRICS_URL;
+      document.getElementById('link-api-docs').href = `${window.HUB_CONFIG.API_URL}/docs`;
+
+      const statusEl = document.getElementById('api-status');
+      try {
+        const res = await fetch(`${window.HUB_CONFIG.API_URL}/healthcheck`);
+        if (res.ok) {
+          statusEl.innerHTML = `<span class="dot" style="background:#10b981;"></span> Cloud API: Online (${IS_LOCAL ? 'Local 8002' : 'Cloud Run'})`;
+        } else {
+          statusEl.innerHTML = '<span class="dot" style="background:#f59e0b;"></span> Cloud API: Instável';
+        }
+      } catch {
+        statusEl.innerHTML = '<span class="dot" style="background:#ef4444;"></span> Cloud API: Offline';
+      }
+    });
+
+    // Renderizadores das Novas Abas (Ártico 2027, Portfólio & Cursos do Banco)
+    window.renderHubExtensionTab = async function(tabName) {
+      const container = document.getElementById('view-container');
+      const titleEl = document.getElementById('tab-title');
+
+      if (tabName === 'artico') {
+        titleEl.textContent = 'Expedição Ártico 2027 — Planejamento Logístico & Interdisciplinar';
+        container.innerHTML = '<div class="hub-card">Carregando roteiro oficial do PostgreSQL...</div>';
+        try {
+          const res = await fetch(`${window.HUB_CONFIG.API_URL}/artico/trechos`);
+          const trechos = await res.json();
+          const totalEur = trechos.reduce((acc, t) => acc + (t.custo_estimado_eur || 0), 0);
+
+          container.innerHTML = `
+            <div class="hub-grid">
+              <div class="hub-card">
+                <span class="hub-badge">31/12/2026 a 31/01/2027</span>
+                <h3>12 Trechos Transcontinentais</h3>
+                <p>Brasil → Itália → Suécia (Lapônia) → Noruega (Cabo Norte) → Islândia</p>
+              </div>
+              <div class="hub-card">
+                <span class="hub-badge ok">Orçamento Hospedagem Estimado</span>
+                <h3>€ ${totalEur.toFixed(2)} EUR</h3>
+                <p>Monitoramento cambial multi-moeda (BRL, EUR, SEK, NOK, ISK)</p>
+              </div>
+              <div class="hub-card">
+                <span class="hub-badge">Conexão Curricular SED-SP</span>
+                <h3>Ciência de Dados &amp; Clima</h3>
+                <p>Magnetosfera (Aurora Boreal), Criologia e Redes de Baixa Latência aplicadas em sala.</p>
+              </div>
+            </div>
+            <div class="hub-card" style="margin-top:1rem; overflow-x:auto;">
+              <h3>Cronograma Oficial Persistido na Nuvem</h3>
+              <table class="hub-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Período</th>
+                    <th>Trecho</th>
+                    <th>País</th>
+                    <th>Modal / Hospedagem</th>
+                    <th>Status</th>
+                    <th>Conexão Pedagógica</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${trechos.map(t => `
+                    <tr>
+                      <td>${t.ordem}</td>
+                      <td>${t.data_inicio} - ${t.data_fim}</td>
+                      <td><strong>${t.origem} → ${t.destino}</strong></td>
+                      <td>${t.pais}</td>
+                      <td>${t.modal_transporte} • ${t.hospedagem_nome}</td>
+                      <td><span class="hub-badge ${t.hospedagem_status === 'Confirmado' ? 'ok' : 'warn'}">${t.hospedagem_status}</span></td>
+                      <td>${t.notas_pedagogicas}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } catch (err) {
+          container.innerHTML = '<div class="hub-card">Erro ao carregar trechos da API. Verifique se o servidor Django está ativo.</div>';
+        }
+        return true;
+      }
+
+      if (tabName === 'portfolio') {
+        titleEl.textContent = 'Portfólio Acadêmico, Formação Docente & Projetos Educacionais';
+        container.innerHTML = `
+          <div class="hub-grid">
+            <div class="hub-card">
+              <span class="hub-badge ok">Docência • Ensino Técnico</span>
+              <h3>Prof. Wanderson Tadeu Heredia</h3>
+              <p>Desenvolvimento de Sistemas • E.E. Prof. Walkir Vergani (2ª Série C - Turma 6082 &amp; 3ª Série C) e E.E. Profª Maria José da Penha Frúgoli.</p>
+            </div>
+            <div class="hub-card">
+              <span class="hub-badge">Plataforma EduMetrics PRO</span>
+              <h3>Conselho de Classe &amp; ETL</h3>
+              <p>Consolidação automatizada AVA (50%) + TarefaSP (50%), rastreio de rascunhos e pareamento de duplas de tutoria.</p>
+            </div>
+            <div class="hub-card">
+              <span class="hub-badge">Educação Especial &amp; Inclusiva</span>
+              <h3>AEE &amp; Mediação em Libras</h3>
+              <p>Relatórios pedagógicos em nuvem (PostgreSQL) com geração de prontuário A4 para acompanhamento individualizado.</p>
+            </div>
+          </div>
+        `;
+        return true;
+      }
+
+      if (tabName === 'courses') {
+        titleEl.textContent = 'Trilhas de Conhecimento & Desafios Interativos';
+        try {
+          const res = await fetch(`${window.HUB_CONFIG.API_URL}/courses`);
+          const cursos = await res.json();
+          container.innerHTML = `
+            <div class="hub-grid">
+              ${cursos.length ? cursos.map(c => `
+                <div class="hub-card">
+                  <span class="hub-badge ok">Trilha Ativa</span>
+                  <h3>${c.title}</h3>
+                  <p>${c.description}</p>
+                </div>
+              `).join('') : '<div class="hub-card"><h3>Trilhas em Preparação</h3><p>Cadastre cursos via Django Admin (/admin/) para exibi-los automaticamente aqui.</p></div>'}
+            </div>
+          `;
+        } catch {
+          container.innerHTML = '<div class="hub-card">Não foi possível carregar os cursos da API.</div>';
+        }
+        return true;
+      }
+
+      return false;
+    };
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
