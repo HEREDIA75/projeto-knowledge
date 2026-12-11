@@ -1,18 +1,24 @@
 // =============================================================
 // CONFIGURAÇÕES E ESTADOS GLOBAIS
 // =============================================================
-const RENDER_API_URL = "https://projeto-knowledge.onrender.com/api";
+const IS_LOCAL = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+const API_BASE_URL = (window.HUB_CONFIG && window.HUB_CONFIG.API_URL) || (
+  IS_LOCAL
+    ? "http://127.0.0.1:8002/api"
+    : "https://edu-metrics-api-562010083007.southamerica-east1.run.app/api"
+);
 
 let currentAnimationId = null;
 let sortingInterval = null;
 let matrixInterval = null;
+let activeResizeObserver = null;
 
 // =============================================================
 // INICIALIZAÇÃO
 // =============================================================
 document.addEventListener('DOMContentLoaded', () => {
   initFirebaseCheck();
-  checkRenderHealth();
+  checkCloudApiHealth();
   switchTab('fibonacci');
 });
 
@@ -31,19 +37,20 @@ function initFirebaseCheck() {
   }
 }
 
-async function checkRenderHealth() {
-  const renderStatus = document.getElementById('render-status');
-  if (!renderStatus) return;
+async function checkCloudApiHealth() {
+  const statusEl = document.getElementById('api-status') || document.getElementById('render-status');
+  if (!statusEl) return;
 
   try {
-    const res = await fetch(`${RENDER_API_URL}/healthcheck`);
+    const res = await fetch(`${API_BASE_URL}/healthcheck`);
     if (res.ok) {
-      renderStatus.innerHTML = '<span class="dot" style="background:#00ff66"></span> Render API: OK';
+      const envLabel = IS_LOCAL ? 'Local 8002' : 'Cloud Run';
+      statusEl.innerHTML = `<span class="dot" style="background:#00ff66"></span> API (${envLabel}): OK`;
     } else {
       throw new Error();
     }
   } catch (e) {
-    renderStatus.innerHTML = '<span class="dot" style="background:#ff7b72"></span> Render API: Offline';
+    statusEl.innerHTML = '<span class="dot" style="background:#ff7b72"></span> Cloud Run API: Offline';
   }
 }
 
@@ -63,9 +70,13 @@ function clearActiveAnimations() {
     clearInterval(matrixInterval);
     matrixInterval = null;
   }
+  if (activeResizeObserver) {
+    activeResizeObserver.disconnect();
+    activeResizeObserver = null;
+  }
 }
 
-function switchTab(tabName) {
+async function switchTab(tabName) {
   clearActiveAnimations();
 
   const title = document.getElementById('tab-title');
@@ -73,8 +84,14 @@ function switchTab(tabName) {
   if (!container || !title) return;
 
   document.querySelectorAll('.menu-item').forEach(btn => btn.classList.remove('active'));
-  const currentBtn = document.querySelector(`[onclick="switchTab('${tabName}')"]`);
+  const currentBtn = document.querySelector(`[data-tab="${tabName}"], [onclick="switchTab('${tabName}')"]`);
   if (currentBtn) currentBtn.classList.add('active');
+
+  // Delega abas estendidas (artico, portfolio, courses) se definidas no index.html
+  if (typeof window.renderHubExtensionTab === 'function') {
+    const handled = await window.renderHubExtensionTab(tabName);
+    if (handled) return;
+  }
 
   switch (tabName) {
     case 'fibonacci':
@@ -104,6 +121,20 @@ function switchTab(tabName) {
     default:
       container.innerHTML = '<div class="card"><p>Módulo não encontrado.</p></div>';
   }
+}
+
+function attachThreeResize(mountPoint, camera, renderer) {
+  if (typeof ResizeObserver === 'undefined') return;
+  activeResizeObserver = new ResizeObserver(() => {
+    const w = mountPoint.clientWidth;
+    const h = mountPoint.clientHeight;
+    if (w > 0 && h > 0) {
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+  });
+  activeResizeObserver.observe(mountPoint);
 }
 
 // =============================================================
@@ -147,6 +178,7 @@ function initGalaxyScene() {
   renderer.setSize(width, height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   mountPoint.appendChild(renderer.domElement);
+  attachThreeResize(mountPoint, camera, renderer);
 
   let count = 20000;
   let branches = 4;
@@ -207,12 +239,12 @@ function initGalaxyScene() {
   generateGalaxy();
 
   document.getElementById('galaxy-count')?.addEventListener('input', (e) => {
-    count = parseInt(e.target.value);
+    count = parseInt(e.target.value, 10);
     generateGalaxy();
   });
 
   document.getElementById('galaxy-branches')?.addEventListener('input', (e) => {
-    branches = parseInt(e.target.value);
+    branches = parseInt(e.target.value, 10);
     generateGalaxy();
   });
 
@@ -248,7 +280,7 @@ function renderLoginAnimModule(container) {
       <form id="interactive-form" onsubmit="return false;" style="display: flex; flex-direction: column; gap: 15px;">
         <div>
           <label style="display: block; font-size: 0.85rem; margin-bottom: 5px; color: var(--text-main);">E-mail do Usuário</label>
-          <input type="email" id="input-email" required placeholder="dev@knowledge.io" style="width: 100%; padding: 10px; background: #05070a; border: 1px solid var(--border-color); color: #fff; border-radius: 4px; outline: none;">
+          <input type="email" id="input-email" required placeholder="dev@promptdevgames.com.br" style="width: 100%; padding: 10px; background: #05070a; border: 1px solid var(--border-color); color: #fff; border-radius: 4px; outline: none;">
         </div>
 
         <div>
@@ -355,6 +387,7 @@ function initFibonacciScene() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setSize(width, height);
   mountPoint.appendChild(renderer.domElement);
+  attachThreeResize(mountPoint, camera, renderer);
 
   let numPoints = 1100;
   let speed = 0.03;
@@ -362,7 +395,7 @@ function initFibonacciScene() {
   const phi = Math.PI * (3 - Math.sqrt(5));
 
   document.getElementById('points-slider')?.addEventListener('input', (e) => {
-    numPoints = parseInt(e.target.value);
+    numPoints = parseInt(e.target.value, 10);
     const label = document.getElementById('points-val');
     if (label) label.textContent = numPoints;
     createSphereGeometry();
@@ -373,7 +406,11 @@ function initFibonacciScene() {
   });
 
   function createSphereGeometry() {
-    if (pointCloud) scene.remove(pointCloud);
+    if (pointCloud) {
+      pointCloud.geometry.dispose();
+      pointCloud.material.dispose();
+      scene.remove(pointCloud);
+    }
 
     const geometry = new THREE.BufferGeometry();
     const positions = new Float32Array(numPoints * 3);
@@ -423,7 +460,7 @@ function initFibonacciScene() {
       for (let i = 0; i < numPoints; i++) {
         const y = positions[i * 3 + 1];
         const wave = Math.sin(clock * 3 + y * 4);
-        
+
         if (wave > 0.7) {
           colors[i * 3] = 0.0;
           colors[i * 3 + 1] = 1.0;
@@ -505,13 +542,13 @@ function initSortingLogic() {
 
   function generateArray() {
     if (isSorting) return;
-    const count = parseInt(sizeInput.value);
+    const count = parseInt(sizeInput.value, 10);
     array = [];
     container.innerHTML = '';
     for (let i = 0; i < count; i++) {
       const val = Math.floor(Math.random() * 85) + 10;
       array.push(val);
-      
+
       const bar = document.createElement('div');
       bar.className = 'sort-bar';
       bar.style.height = `${val}%`;
@@ -533,7 +570,7 @@ function initSortingLogic() {
     btnReset.disabled = true;
 
     const bars = container.children;
-    const delay = () => new Promise(resolve => setTimeout(resolve, 420 - parseInt(speedInput.value)));
+    const delay = () => new Promise(resolve => setTimeout(resolve, 420 - parseInt(speedInput.value, 10)));
 
     for (let i = 1; i < array.length; i++) {
       let key = array[i];
@@ -546,7 +583,7 @@ function initSortingLogic() {
         bars[j].style.background = '#ff9e64';
         array[j + 1] = array[j];
         bars[j + 1].style.height = `${array[j]}%`;
-        
+
         j--;
         await delay();
 
@@ -585,13 +622,13 @@ function renderTerminalModule(container) {
         <span style="color: var(--neon-green); font-size: 0.85rem;">[OSINT CLI v2.4 - Security Operations]</span>
         <span style="color: var(--text-dim); font-size: 0.75rem;">Digite 'help' para listar comandos</span>
       </div>
-      
+
       <div id="cli-output" style="height: 380px; padding: 15px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.9rem; color: #00ff66;">
         <div>System initialized... Type <span style="color: #7dcfff;">'help'</span> or <span style="color: #7dcfff;">'phoneintel 5511999999999'</span></div>
       </div>
 
       <div style="display: flex; border-top: 1px solid var(--border-color); background: #05070a;">
-        <span style="padding: 10px 0 10px 15px; color: var(--neon-green); font-weight: bold;">root@knowledge:~#</span>
+        <span style="padding: 10px 0 10px 15px; color: var(--neon-green); font-weight: bold;">root@promptdev:~#</span>
         <input type="text" id="cli-input" style="flex:1; background: transparent; border: none; outline: none; color: #c0caf5; padding: 10px; font-family: 'Courier New', monospace; font-size: 0.9rem;" placeholder="Insira o comando..." autofocus>
       </div>
     </div>
@@ -645,7 +682,7 @@ function initCliLogic() {
       const command = input.value.trim();
       if (!command) return;
 
-      appendOutput(`root@knowledge:~# ${command}`, '#7dcfff');
+      appendOutput(`root@promptdev:~# ${command}`, '#7dcfff');
       processCommand(command);
       input.value = '';
     }
@@ -680,7 +717,8 @@ function initCliLogic() {
 
       case 'status':
         appendOutput('[+] Firebase Hosting: OPERACIONAL', '#00ff66');
-        appendOutput('[+] Render API Django: OPERACIONAL', '#00ff66');
+        appendOutput('[+] Cloud Run Django Ninja API: OPERACIONAL', '#00ff66');
+        appendOutput('[+] PostgreSQL Cloud DB: CONECTADO', '#00ff66');
         appendOutput('[+] Three.js Engine: CARREGADO', '#00ff66');
         break;
 
@@ -690,20 +728,21 @@ function initCliLogic() {
           return;
         }
         appendOutput(`[i] Iniciando varredura OSINT para: ${parts[1]}...`, '#ff9e64');
-        setTimeout(() => appendOutput(`[+] DDI: +${parts[1].substring(0,2)} (Brasil)`), 400);
+        setTimeout(() => appendOutput(`[+] DDI: +${parts[1].substring(0, 2)} (Brasil)`), 400);
         setTimeout(() => appendOutput(`[+] Região Detectada: São Paulo / Operadora Móvel`), 800);
         setTimeout(() => appendOutput(`[+] Vazamentos conhecidos (HIBP): 0 encontrados`), 1200);
         setTimeout(() => appendOutput(`[✔] Análise concluída com sucesso.`), 1600);
         break;
 
-      case 'scan':
-        const target = parts[1] || '127.0.0.1';
+      case 'scan': {
+        const target = parts[1] || 'api.promptdevgames.com.br';
         appendOutput(`[i] Escaneando portas em ${target}...`, '#ff9e64');
         setTimeout(() => appendOutput(`Porta 80/tcp OPEN (HTTP)`), 300);
-        setTimeout(() => appendOutput(`Porta 443/tcp OPEN (HTTPS)`), 600);
-        setTimeout(() => appendOutput(`Porta 8000/tcp OPEN (Django API)`), 900);
+        setTimeout(() => appendOutput(`Porta 443/tcp OPEN (HTTPS / Cloud Run)`), 600);
+        setTimeout(() => appendOutput(`Porta 8002/tcp OPEN (Django Ninja API)`), 900);
         setTimeout(() => appendOutput(`[✔] Escaneamento finalizado.`), 1200);
         break;
+      }
 
       default:
         appendOutput(`Comando não reconhecido: '${cmd}'. Digite 'help'.`, '#ff7b72');
@@ -712,14 +751,14 @@ function initCliLogic() {
 }
 
 // =============================================================
-// ROTA AUXILIAR: CURSOS
+// ROTA AUXILIAR: CURSOS (FALLBACK CASO NÃO USE EXTENSION TAB)
 // =============================================================
 async function loadCourses(container) {
-  container.innerHTML = '<p style="color: var(--text-dim)">Buscando dados no Django...</p>';
+  container.innerHTML = '<p style="color: var(--text-dim)">Buscando dados no PostgreSQL (Cloud Run)...</p>';
   try {
-    const res = await fetch(`${RENDER_API_URL}/courses`);
+    const res = await fetch(`${API_BASE_URL}/courses`);
     const data = await res.json();
-    
+
     if (!Array.isArray(data) || !data.length) {
       container.innerHTML = '<div class="card"><p>Nenhum curso cadastrado no banco de dados ainda.</p></div>';
       return;
@@ -732,6 +771,6 @@ async function loadCourses(container) {
       </div>
     `).join('');
   } catch (err) {
-    container.innerHTML = '<div class="card"><p style="color: #ff7b72">Não foi possível carregar os cursos da API Render.</p></div>';
+    container.innerHTML = '<div class="card"><p style="color: #ff7b72">Não foi possível carregar os cursos da Cloud Run API.</p></div>';
   }
 }
